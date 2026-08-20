@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local data / generated artifacts
+data/
+*.mp4
+*.pdf
+
+# OS
+.DS_Store
