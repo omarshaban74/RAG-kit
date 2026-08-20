@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RAGaid — AI-powered first-aid emergency assistant with real-time voice and text support.">
+    <title>ٌRAG AID | AI First-Aid Emergency Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════
+           DESIGN TOKENS
+           ═══════════════════════════════════════════════════ */
+        :root {
+            /* Core palette */
+            --red-50: #FFF5F5;
+            --red-100: #FFE0E0;
+            --red-200: #FFBCBC;
+            --red-400: #EF5350;
+            --red-500: #E53935;
+            --red-600: #D32F2F;
+            --red-700: #C62828;
+            --red-800: #B71C1C;
+            --red-900: #7F0000;
+
+            --green-50: #E8F5E9;
+            --green-100: #C8E6C9;
+            --green-500: #4CAF50;
+            --green-600: #388E3C;
+            --green-700: #2E7D32;
+            --green-800: #1B5E20;
+
+            --amber-50: #FFF8E1;
+            --amber-100: #FFECB3;
+            --amber-600: #F57C00;
+            --amber-800: #E65100;
+
+            --blue-50: #E3F2FD;
+            --blue-500: #2196F3;
+            --blue-700: #1565C0;
+
+            /* Neutrals */
+            --white: #FFFFFF;
+            --gray-25: #FCFCFD;
+            --gray-50: #F9FAFB;
+            --gray-100: #F2F4F7;
+            --gray-200: #EAECF0;
+            --gray-300: #D0D5DD;
+            --gray-400: #98A2B3;
+            --gray-500: #667085;
+            --gray-600: #475467;
+            --gray-700: #344054;
+            --gray-800: #1D2939;
+            --gray-900: #101828;
+
+            /* Semantic */
+            --surface: var(--white);
+            --surface-raised: var(--white);
+            --bg: var(--gray-50);
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-600);
+            --text-tertiary: var(--gray-500);
+            --text-placeholder: var(--gray-400);
+            --border: var(--gray-200);
+            --border-light: var(--gray-100);
+
+            /* Elevation */
+            --shadow-xs: 0 1px 2px rgba(16,24,40,0.05);
+            --shadow-sm: 0 1px 3px rgba(16,24,40,0.1), 0 1px 2px rgba(16,24,40,0.06);
+            --shadow-md: 0 4px 8px -2px rgba(16,24,40,0.1), 0 2px 4px -2px rgba(16,24,40,0.06);
+            --shadow-lg: 0 12px 16px -4px rgba(16,24,40,0.08), 0 4px 6px -2px rgba(16,24,40,0.03);
+            --shadow-xl: 0 20px 24px -4px rgba(16,24,40,0.08), 0 8px 8px -4px rgba(16,24,40,0.03);
+            --shadow-red: 0 4px 14px rgba(229,57,53,0.3);
+            --shadow-red-lg: 0 8px 24px rgba(229,57,53,0.35);
+            --shadow-green: 0 4px 14px rgba(46,125,50,0.3);
+
+            /* Radii */
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-2xl: 24px;
+            --radius-full: 9999px;
+
+            /* Motion */
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --duration-fast: 150ms;
+            --duration-base: 250ms;
+            --duration-slow: 400ms;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           RESET
+           ═══════════════════════════════════════════════════ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html { height: 100%; }
+
+        body {
+            font-family: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           HEADER
+           ═══════════════════════════════════════════════════ */
+        .header {
+            background: linear-gradient(135deg, var(--red-500) 0%, var(--red-700) 60%, var(--red-800) 100%);
+            color: var(--white);
+            padding: 0 28px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-red);
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.15);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .header-title span {
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .header-subtitle {
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.7;
+            letter-spacing: 0.3px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-badge {
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.18);
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header-status-dot {
+            width: 8px;
+            height: 8px;
+            background: #69F0AE;
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(105,240,174,0.6);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ═══════════════════════════════════════════════════
+           MAIN LAYOUT
+           ═══════════════════════════════════════════════════ */
+        .app-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 880px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px 16px 14px;
+            gap: 14px;
+            overflow: hidden;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           TOOLBAR (Settings)
+           ═══════════════════════════════════════════════════ */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface-raised);
+            padding: 10px 14px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            flex: 1;
+            min-width: 140px;
+            position: relative;
+        }
+
+        .toolbar-group .label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-tertiary);
+            margin-bottom: 4px;
+            padding-left: 2px;
+        }
+
+        .select-wrap {
+            position: relative;
+        }
+
+        .select-wrap::after {
+            content: '';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 4.5px solid transparent;
+            border-right: 4.5px solid transparent;
+            border-top: 5px solid var(--gray-400);
+            pointer-events: none;
+        }
+
+        .toolbar select {
+            width: 100%;
+            padding: 9px 30px 9px 12px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--gray-25);
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: border-color var(--duration-fast) var(--ease-out),
+                        box-shadow var(--duration-fast) var(--ease-out);
+        }
+
+        .toolbar select:hover {
+            border-color: var(--gray-300);
+        }
+
+        .toolbar select:focus {
+            border-color: var(--red-500);
+            box-shadow: 0 0 0 3px rgba(229,57,53,0.08);
+        }
+
+        .btn-hospital {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--white);
+            color: var(--red-600);
+            border: 1.5px solid var(--red-200);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-out);
+            white-space: nowrap;
+            align-self: flex-end;
+        }
+
+        .btn-hospital:hover {
+            background: var(--red-50);
+            border-color: var(--red-400);
+            box-shadow: 0 2px 8px rgba(229,57,53,0.1);
+            transform: translateY(-1px);
+        }
+        .btn-hospital:active { transform: translateY(0); }
+
+        .btn-hospital svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        /* ═══════════════════════════════════════════════════
+           CHAT WINDOW
+           ═══════════════════════════════════════════════════ */
+        .chat-window {
+            flex: 1;
+            background: var(--surface-raised);
+            border-radius: var(--radius-xl);
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .chat-inner {
+            flex: 1;
+            padding: 24px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-window::-webkit-scrollbar { width: 5px; }
+        .chat-window::-webkit-scrollbar-track { background: transparent; }
+        .chat-window::-webkit-scrollbar-thumb {
+            background: var(--gray-200);
+            border-radius: var(--radius-full);
+        }
+        .chat-window::-webkit-scrollbar-thumb:hover { background: var(--gray-300); }
+
+        /* --- Status Chip --- */
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            transition: all var(--duration-base) var(--ease-out);
+            animation: chipSlideIn 300ms var(--ease-out);
+        }
+
+        @keyframes chipSlideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-chip.ready { background: var(--green-50); color: var(--green-700); }
+        .status-chip.loading { background: var(--red-50); color: var(--red-700); }
+        .status-chip.success { background: var(--green-50); color: var(--green-800); }
+        .status-chip.error { background: var(--red-100); color: var(--red-800); }
+        .status-chip.recording { background: var(--green-50); color: var(--green-700); }
+
+        .status-chip .dot-loader {
+            display: inline-flex;
+            gap: 3px;
+            align-items: center;
+        }
+
+        .status-chip .dot-loader span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: dotBounce 1.4s infinite ease-in-out both;
+        }
+
+        .status-chip .dot-loader span:nth-child(1) { animation-delay: 0s; }
+        .status-chip .dot-loader span:nth-child(2) { animation-delay: 0.16s; }
+        .status-chip .dot-loader span:nth-child(3) { animation-delay: 0.32s; }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- Skeleton Loader --- */
+        .skeleton-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            animation: skeletonIn 350ms var(--ease-out);
+        }
+
+        @keyframes skeletonIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .skeleton-card {
+            background: var(--gray-50);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .skeleton-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .skeleton-lines {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .skeleton-bar {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 37%, var(--gray-100) 63%);
+            background-size: 400% 100%;
+            animation: shimmer 1.6s ease infinite;
+        }
+
+        .skeleton-circle {
+            background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 37%, var(--gray-100) 63%);
+            background-size: 400% 100%;
+            animation: shimmer 1.6s ease infinite;
+        }
+
+        .w-full { width: 100%; }
+        .w-90 { width: 90%; }
+        .w-80 { width: 80%; }
+        .w-70 { width: 70%; }
+        .w-55 { width: 55%; }
+        .w-45 { width: 45%; }
+        .w-35 { width: 35%; }
+        .h-16 { height: 16px; }
+
+        @keyframes shimmer {
+            0% { background-position: 100% 50%; }
+            100% { background-position: 0 50%; }
+        }
+
+        /* --- Welcome State --- */
+        .welcome {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 24px;
+            gap: 20px;
+        }
+
+        .welcome-icon-wrap {
+            width: 80px;
+            height: 80px;
+            background: var(--red-50);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            border: 2px solid var(--red-100);
+            animation: welcomeFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes welcomeFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .welcome h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .welcome p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 380px;
+            line-height: 1.7;
+        }
+
+        .welcome-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .welcome-chip {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 14px;
+            background: var(--gray-50);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-out);
+        }
+
+        .welcome-chip:hover {
+            background: var(--red-50);
+            border-color: var(--red-200);
+            color: var(--red-700);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           RESPONSE RENDERING
+           ═══════════════════════════════════════════════════ */
+        .response-wrap {
+            animation: responseIn 500ms var(--ease-out);
+        }
+
+        @keyframes responseIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Response header */
+        .response-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .response-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--red-600);
+        }
+
+        .response-tag::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--red-500);
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px var(--red-100);
+        }
+
+        .btn-tts {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            background: var(--gray-50);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-out);
+        }
+
+        .btn-tts:hover {
+            background: var(--red-50);
+            border-color: var(--red-200);
+            color: var(--red-700);
+        }
+
+        .btn-tts.speaking {
+            background: var(--red-50);
+            border-color: var(--red-400);
+            color: var(--red-700);
+        }
+
+        .btn-tts svg { width: 14px; height: 14px; }
+
+        /* ---- Rendered Blocks ---- */
+        .block-section-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 22px 0 10px 0;
+            letter-spacing: -0.2px;
+            line-height: 1.3;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--red-100);
+        }
+
+        .block-section-title:first-child { margin-top: 0; }
+
+        .block-subheading {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 16px 0 6px 0;
+        }
+
+        .block-paragraph {
+            font-size: 14.5px;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            margin: 0 0 10px 0;
+        }
+
+        .block-paragraph strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .block-paragraph em {
+            font-style: italic;
+        }
+
+        /* Step Cards (vertical stepper) */
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+            margin: 8px 0 12px 0;
+        }
+
+        .step-card {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            position: relative;
+            opacity: 0;
+            transform: translateY(12px);
+            animation: stepFadeIn var(--duration-slow) var(--ease-out) forwards;
+        }
+
+        .step-card + .step-card {
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* Stagger animation for each step */
+        .step-card:nth-child(1) { animation-delay: 80ms; }
+        .step-card:nth-child(2) { animation-delay: 160ms; }
+        .step-card:nth-child(3) { animation-delay: 240ms; }
+        .step-card:nth-child(4) { animation-delay: 320ms; }
+        .step-card:nth-child(5) { animation-delay: 400ms; }
+        .step-card:nth-child(6) { animation-delay: 480ms; }
+        .step-card:nth-child(7) { animation-delay: 560ms; }
+        .step-card:nth-child(8) { animation-delay: 640ms; }
+        .step-card:nth-child(9) { animation-delay: 720ms; }
+        .step-card:nth-child(10) { animation-delay: 800ms; }
+
+        @keyframes stepFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--red-500), var(--red-700));
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-red);
+            margin-top: 2px;
+        }
+
+        /* Connector line between step badges */
+        .step-card:not(:last-child) .step-badge::after {
+            content: '';
+            position: absolute;
+            top: 52px;
+            left: 17px;
+            width: 2px;
+            bottom: 0;
+            background: var(--red-100);
+            z-index: 0;
+        }
+
+        .step-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .step-body p {
+            font-size: 14.5px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        .step-body strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        /* Bullet list */
+        .block-list {
+            margin: 6px 0 12px 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .block-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 7px 0;
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: var(--text-secondary);
+        }
+
+        .block-list li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--red-400);
+            flex-shrink: 0;
+            margin-top: 8px;
+        }
+
+        .block-list li strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        /* Warning & Critical callouts */
+        .callout {
+            display: flex;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            margin: 10px 0;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.6;
+            animation: calloutIn 400ms var(--ease-out);
+        }
+
+        @keyframes calloutIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .callout-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            line-height: 1.5;
+        }
+
+        .callout.warning {
+            background: linear-gradient(135deg, var(--amber-50), var(--amber-100));
+            border: 1px solid rgba(245,124,0,0.15);
+            border-left: 4px solid var(--amber-600);
+            color: var(--amber-800);
+        }
+
+        .callout.critical {
+            background: linear-gradient(135deg, var(--red-50), var(--red-100));
+            border: 1px solid rgba(229,57,53,0.12);
+            border-left: 4px solid var(--red-500);
+            color: var(--red-800);
+        }
+
+        .callout.info {
+            background: linear-gradient(135deg, var(--blue-50), #BBDEFB);
+            border: 1px solid rgba(33,150,243,0.12);
+            border-left: 4px solid var(--blue-500);
+            color: var(--blue-700);
+        }
+
+        /* ---- Resources Section ---- */
+        .resources-section {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1.5px solid var(--border-light);
+        }
+
+        .resources-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--text-tertiary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .resources-label svg { width: 14px; height: 14px; }
+
+        .resource-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .resource-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--gray-50);
+            border: 1.5px solid var(--border);
+            padding: 7px 14px 7px 10px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all var(--duration-fast) var(--ease-out);
+            cursor: default;
+            opacity: 0;
+            transform: translateY(6px);
+            animation: pillIn 300ms var(--ease-out) forwards;
+        }
+
+        .resource-pill:nth-child(1) { animation-delay: 100ms; }
+        .resource-pill:nth-child(2) { animation-delay: 180ms; }
+        .resource-pill:nth-child(3) { animation-delay: 260ms; }
+        .resource-pill:nth-child(4) { animation-delay: 340ms; }
+        .resource-pill:nth-child(5) { animation-delay: 420ms; }
+
+        @keyframes pillIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .resource-pill .pill-icon {
+            width: 20px;
+            height: 20px;
+            background: var(--red-50);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .resource-pill:hover {
+            background: var(--red-50);
+            border-color: var(--red-200);
+            color: var(--red-700);
+        }
+
+        .resource-pill:hover .pill-icon {
+            background: var(--red-100);
+        }
+
+        /* ═══════════════════════════════════════════════════
+           INPUT AREA
+           ═══════════════════════════════════════════════════ */
+        .input-bar {
+            display: flex;
+            gap: 10px;
+            background: var(--surface-raised);
+            padding: 12px 14px;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .input-field-wrap {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border);
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 400;
+            color: var(--text-primary);
+            background: var(--gray-25);
+            outline: none;
+            transition: border-color var(--duration-fast) var(--ease-out),
+                        box-shadow var(--duration-fast) var(--ease-out),
+                        background var(--duration-fast) var(--ease-out);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-placeholder);
+            font-weight: 400;
+        }
+
+        .input-field:focus {
+            border-color: var(--red-500);
+            box-shadow: 0 0 0 3px rgba(229,57,53,0.06);
+            background: var(--white);
+        }
+
+        /* Send button */
+        .btn-send {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 13px 22px;
+            background: var(--gray-900);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-out);
+            white-space: nowrap;
+        }
+
+        .btn-send:hover {
+            background: #000;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-send:active { transform: translateY(0); }
+        .btn-send svg { width: 15px; height: 15px; }
+
+        /* Microphone button */
+        .btn-mic {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 13px 18px;
+            background: var(--red-500);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background var(--duration-fast) var(--ease-out),
+                        box-shadow var(--duration-fast) var(--ease-out);
+            white-space: nowrap;
+            z-index: 1;
+        }
+
+        .btn-mic:hover {
+            background: var(--red-700);
+            box-shadow: var(--shadow-red);
+        }
+
+        .btn-mic svg { width: 17px; height: 17px; }
+
+        /* Recording ripple state */
+        .btn-mic.recording {
+            background: var(--green-600);
+            box-shadow: var(--shadow-green);
+            animation: micScale 1s ease-in-out infinite;
+        }
+
+        @keyframes micScale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .btn-mic.recording::before,
+        .btn-mic.recording::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-md);
+            border: 2.5px solid var(--green-500);
+            pointer-events: none;
+            animation: rippleExpand 2s cubic-bezier(0, 0.55, 0.45, 1) infinite;
+        }
+
+        .btn-mic.recording::after {
+            animation-delay: 0.7s;
+        }
+
+        @keyframes rippleExpand {
+            0% {
+                inset: 0;
+                opacity: 0.7;
+                border-width: 2.5px;
+            }
+            100% {
+                inset: -14px;
+                opacity: 0;
+                border-width: 1px;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════════════ */
+        @media (max-width: 640px) {
+            .header { height: 54px; padding: 0 16px; }
+            .header-title { font-size: 17px; }
+            .header-subtitle { display: none; }
+            .header-badge { display: none; }
+
+            .app-body { padding: 10px 8px; gap: 10px; }
+
+            .toolbar { flex-direction: column; padding: 10px; }
+            .toolbar-group { min-width: 100%; }
+            .btn-hospital { width: 100%; justify-content: center; }
+
+            .chat-inner { padding: 16px 14px; }
+
+            .input-bar { flex-wrap: wrap; padding: 10px; }
+            .input-field-wrap { width: 100%; flex: auto; }
+            .btn-send, .btn-mic { flex: 1; }
+
+            .step-badge { width: 28px; height: 28px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═════════════ HEADER ═════════════ -->
+    <header class="header">
+        <div class="header-left">
+            <div class="header-icon">🚑</div>
+            <div class="header-brand">
+                <div class="header-title">Pulse<span>RAG</span></div>
+                <div class="header-subtitle">Emergency Intelligence System</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-badge">AI First-Aid</div>
+            <div class="header-status-dot" title="System Online"></div>
+        </div>
+    </header>
+
+    <!-- ═════════════ APP BODY ═════════════ -->
+    <div class="app-body">
+
+        <!-- Toolbar / Settings -->
+        <div class="toolbar">
+            <div class="toolbar-group">
+                <div class="label">Patient</div>
+                <div class="select-wrap">
+                    <select id="targetSelect">
+                        <option value="other">Treating Someone Else</option>
+                        <option value="self">Treating Myself</option>
+                    </select>
+                </div>
+            </div>
+            <div class="toolbar-group">
+                <div class="label">Expertise</div>
+                <div class="select-wrap">
+                    <select id="expertiseSelect">
+                        <option value="normal">Normal User</option>
+                        <option value="professional">Medical Professional</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-hospital" onclick="findHospitals()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z" rx="3"/><path d="M12 7v10"/><path d="M7 12h10"/></svg>
+                Nearby Hospitals
+            </button>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-inner" id="chatInner">
+
+                <!-- Welcome -->
+                <div id="welcomeState" class="welcome">
+                    <div class="welcome-icon-wrap">🩺</div>
+                    <h2>PulseRAG Emergency Assistant</h2>
+                    <p>Describe your emergency via text or voice. AI-powered first-aid guidance will appear here instantly.</p>
+                    <div class="welcome-chips">
+                        <span class="welcome-chip" onclick="fillQuery('How to perform CPR on an adult')">CPR Steps</span>
+                        <span class="welcome-chip" onclick="fillQuery('How to treat a severe burn')">Burn Treatment</span>
+                        <span class="welcome-chip" onclick="fillQuery('What to do during a seizure')">Seizure Response</span>
+                        <span class="welcome-chip" onclick="fillQuery('How to stop heavy bleeding')">Bleeding Control</span>
+                    </div>
+                </div>
+
+                <!-- Status Chip -->
+                <div id="statusChip" class="status-chip ready" style="display:none;">
+                    <span id="statusIcon">✅</span>
+                    <span id="statusText">System Ready</span>
+                </div>
+
+                <!-- Skeleton Loader -->
+                <div id="skeletonLoader" style="display:none;" class="skeleton-group">
+                    <div class="skeleton-card">
+                        <div class="skeleton-circle"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-bar w-55 h-16"></div>
+                            <div class="skeleton-bar w-full"></div>
+                            <div class="skeleton-bar w-90"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-circle"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-bar w-45 h-16"></div>
+                            <div class="skeleton-bar w-full"></div>
+                            <div class="skeleton-bar w-80"></div>
+                            <div class="skeleton-bar w-70"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-circle"></div>
+                        <div class="skeleton-lines">
+                            <div class="skeleton-bar w-35 h-16"></div>
+                            <div class="skeleton-bar w-full"></div>
+                            <div class="skeleton-bar w-55"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Response Container -->
+                <div id="responseContainer" style="display:none;"></div>
+
+            </div>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="input-bar">
+            <div class="input-field-wrap">
+                <input type="text" class="input-field" id="textInput" placeholder="Describe the emergency situation…" autocomplete="off">
+            </div>
+            <button class="btn-send" id="sendBtn" onclick="sendText()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Send
+            </button>
+            <button class="btn-mic" id="micBtn" onclick="toggleRecording()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                Record
+            </button>
+        </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════════
+         JAVASCRIPT
+         ═════════════════════════════════════════════════ -->
+    <script>
+        /* ═══════════════════════════════════════════
+           CONSTANTS & STATE
+           ═══════════════════════════════════════════ */
+        const API_URL = "http://127.0.0.1:8000";
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        let lastAnswer = '';   // cache for TTS replay
+
+        /* ═══════════════════════════════════════════
+           DOM REFERENCES
+           ═══════════════════════════════════════════ */
+        const statusChip     = document.getElementById('statusChip');
+        const statusIcon     = document.getElementById('statusIcon');
+        const statusText     = document.getElementById('statusText');
+        const welcomeState   = document.getElementById('welcomeState');
+        const skeletonLoader = document.getElementById('skeletonLoader');
+        const responseContainer = document.getElementById('responseContainer');
+        const micBtn         = document.getElementById('micBtn');
+        const textInput      = document.getElementById('textInput');
+        const chatWindow     = document.getElementById('chatWindow');
+
+        /* ═══════════════════════════════════════════
+           QUICK-FILL (Welcome Chips)
+           ═══════════════════════════════════════════ */
+        function fillQuery(text) {
+            textInput.value = text;
+            textInput.focus();
+        }
+
+        /* ═══════════════════════════════════════════
+           ADVANCED TEXT PARSER
+           -----------------------------------------
+           Block-level parser that:
+           1. Splits raw LLM text into logical blocks
+           2. Identifies: headers, numbered steps,
+              bullet lists, callouts, paragraphs
+           3. Returns structured array of block objects
+           ═══════════════════════════════════════════ */
+        function parseBlocks(raw) {
+            if (!raw) return [];
+
+            // PRE-PROCESS: Inject newlines before inline numbered steps.
+            // Handles "...sentence. 2. Next step" or "...word 2. Next step"
+            // by inserting \n before the digit so the line-by-line parser can detect them.
+            let normalized = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+            // Pattern: a non-digit char, then space(s), then a digit followed by ". " or ") "
+            // This catches "...text. 2. Do this" and "...text 3) Do that"
+            // but avoids splitting things like "use 2.5 ml" (digit after the dot)
+            normalized = normalized.replace(/([^\n\d])(\s+)(\d+)([.)]\s)/g, '$1\n$3$4');
+
+            // Also handle "Step N:" or "Step N." patterns inline
+            normalized = normalized.replace(/([^\n])\s+(Step\s+\d+[:.)\s])/gi, '$1\n$2');
+
+            // Also handle bullet points that are inline: "...text - next item" or "...text • next"
+            normalized = normalized.replace(/([.!?:;])\s+([\-•]\s)/g, '$1\n$2');
+
+            const lines = normalized.split('\n');
+            const blocks = [];
+            let i = 0;
+
+            while (i < lines.length) {
+                const line = lines[i];
+                const trimmed = line.trim();
+
+                // Skip empty lines
+                if (trimmed === '') { i++; continue; }
+
+                // --- Markdown headers: # ## ### ---
+                const headerMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+                if (headerMatch) {
+                    const level = headerMatch[1].length;
+                    blocks.push({ type: level === 1 ? 'h1' : level === 2 ? 'h2' : 'h3', text: headerMatch[2] });
+                    i++; continue;
+                }
+
+                // --- Bold-only lines as section titles: **Title:** or **Title** ---
+                const boldLineMatch = trimmed.match(/^\*\*(.+?)\*\*[:\s]*$/);
+                if (boldLineMatch) {
+                    blocks.push({ type: 'h2', text: boldLineMatch[1] });
+                    i++; continue;
+                }
+
+                // --- WARNING / CAUTION callouts ---
+                const warnMatch = trimmed.match(/^(?:⚠️?\s*)?(?:WARNING|CAUTION|NOTE|IMPORTANT)[:\s]+(.+)$/i);
+                if (warnMatch) {
+                    blocks.push({ type: 'warning', text: warnMatch[1] });
+                    i++; continue;
+                }
+
+                // --- CRITICAL / DANGER / EMERGENCY callouts ---
+                const critMatch = trimmed.match(/^(?:🚨?\s*)?(?:CRITICAL|DANGER|EMERGENCY|URGENT|ALERT)[:\s]+(.+)$/i);
+                if (critMatch) {
+                    blocks.push({ type: 'critical', text: critMatch[1] });
+                    i++; continue;
+                }
+
+                // --- Numbered steps: "1. text", "2) text", "Step 1: text" ---
+                const numMatch = trimmed.match(/^(?:(?:Step\s*)?(\d+)[.):\s-]+)\s*(.+)$/i);
+                if (numMatch) {
+                    // Collect consecutive numbered items into a steps block
+                    const steps = [];
+                    while (i < lines.length) {
+                        const l = lines[i].trim();
+                        const m = l.match(/^(?:(?:Step\s*)?(\d+)[.):\s-]+)\s*(.+)$/i);
+                        if (m) {
+                            steps.push({ num: m[1], text: m[2] });
+                            i++;
+                        } else if (l === '') {
+                            // Allow one blank line between steps
+                            if (i + 1 < lines.length) {
+                                const next = lines[i + 1].trim();
+                                const nm = next.match(/^(?:(?:Step\s*)?(\d+)[.):\s-]+)\s*(.+)$/i);
+                                if (nm) { i++; continue; }
+                            }
+                            break;
+                        } else {
+                            break;
+                        }
+                    }
+                    blocks.push({ type: 'steps', items: steps });
+                    continue;
+                }
+
+                // --- Bullet list items: "- text", "• text", "* text" ---
+                const bulletMatch = trimmed.match(/^[\-•\*]\s+(.+)$/);
+                if (bulletMatch) {
+                    const items = [];
+                    while (i < lines.length) {
+                        const l = lines[i].trim();
+                        const bm = l.match(/^[\-•\*]\s+(.+)$/);
+                        if (bm) {
+                            items.push(bm[1]);
+                            i++;
+                        } else if (l === '') {
+                            // Allow blanks within list
+                            if (i + 1 < lines.length && lines[i + 1].trim().match(/^[\-•\*]\s+/)) { i++; continue; }
+                            break;
+                        } else {
+                            break;
+                        }
+                    }
+                    blocks.push({ type: 'bullets', items });
+                    continue;
+                }
+
+                // --- Default: paragraph (collect consecutive non-empty, non-special lines) ---
+                let para = '';
+                while (i < lines.length) {
+                    const l = lines[i].trim();
+                    if (l === '') { i++; break; }
+                    // Stop if next line is a block-level element
+                    if (l.match(/^(#{1,3}\s|[\-•\*]\s|\d+[.)]\s|Step\s*\d|WARNING|CAUTION|CRITICAL|DANGER|EMERGENCY|URGENT|ALERT|NOTE|IMPORTANT|\*\*.+\*\*\s*$)/i)) break;
+                    para += (para ? ' ' : '') + l;
+                    i++;
+                }
+                if (para) blocks.push({ type: 'paragraph', text: para });
+            }
+
+            return blocks;
+        }
+
+        /* ═══════════════════════════════════════════
+           INLINE FORMATTER
+           Converts **bold**, *italic*, `code` in text
+           ═══════════════════════════════════════════ */
+        function inlineFmt(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/`(.+?)`/g, '<code style="background:var(--gray-100);padding:1px 5px;border-radius:4px;font-size:13px;">$1</code>');
+        }
+
+        /* ═══════════════════════════════════════════
+           BLOCKS → HTML RENDERER
+           ═══════════════════════════════════════════ */
+        function renderBlocks(blocks) {
+            let html = '';
+
+            blocks.forEach(block => {
+                switch (block.type) {
+                    case 'h1':
+                        html += `<div class="block-section-title">${inlineFmt(block.text)}</div>`;
+                        break;
+                    case 'h2':
+                        html += `<div class="block-section-title">${inlineFmt(block.text)}</div>`;
+                        break;
+                    case 'h3':
+                        html += `<div class="block-subheading">${inlineFmt(block.text)}</div>`;
+                        break;
+
+                    case 'steps':
+                        html += '<div class="steps-container">';
+                        block.items.forEach(step => {
+                            html += `
+                                <div class="step-card">
+                                    <div class="step-badge">${step.num}</div>
+                                    <div class="step-body"><p>${inlineFmt(step.text)}</p></div>
+                                </div>`;
+                        });
+                        html += '</div>';
+                        break;
+
+                    case 'bullets':
+                        html += '<ul class="block-list">';
+                        block.items.forEach(item => {
+                            html += `<li><span>${inlineFmt(item)}</span></li>`;
+                        });
+                        html += '</ul>';
+                        break;
+
+                    case 'warning':
+                        html += `<div class="callout warning"><span class="callout-icon">⚠️</span><span>${inlineFmt(block.text)}</span></div>`;
+                        break;
+
+                    case 'critical':
+                        html += `<div class="callout critical"><span class="callout-icon">🚨</span><span>${inlineFmt(block.text)}</span></div>`;
+                        break;
+
+                    case 'paragraph':
+                    default:
+                        html += `<p class="block-paragraph">${inlineFmt(block.text)}</p>`;
+                        break;
+                }
+            });
+
+            return html;
+        }
+
+        /* ═══════════════════════════════════════════
+           TTS ENGINE (window.speechSynthesis)
+           ═══════════════════════════════════════════ */
+        function speakText(text) {
+            window.speechSynthesis.cancel();
+            // Clean text for TTS: strip markdown symbols
+            const clean = text
+                .replace(/#{1,3}\s*/g, '')
+                .replace(/\*\*(.+?)\*\*/g, '$1')
+                .replace(/\*(.+?)\*/g, '$1')
+                .replace(/`(.+?)`/g, '$1')
+                .replace(/[\-•]/g, '')
+                .replace(/\n+/g, '. ')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+            const utterance = new SpeechSynthesisUtterance(clean);
+            utterance.rate = 1.0;
+
+            const ttsBtn = document.getElementById('ttsBtn');
+            if (ttsBtn) {
+                ttsBtn.classList.add('speaking');
+                utterance.onend = () => ttsBtn.classList.remove('speaking');
+                utterance.onerror = () => ttsBtn.classList.remove('speaking');
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function replayTTS() {
+            if (lastAnswer) speakText(lastAnswer);
+        }
+
+        /* ═══════════════════════════════════════════
+           HOSPITAL ROUTER
+           ═══════════════════════════════════════════ */
+        function findHospitals() {
+            window.open("https://www.google.com/maps/search/hospitals+near+me", "_blank");
+        }
+
+        /* ═══════════════════════════════════════════
+           UI STATE MACHINE
+           ═══════════════════════════════════════════ */
+        function setStatus(type, icon, message, showDots) {
+            statusChip.style.display = 'inline-flex';
+            statusChip.className = 'status-chip ' + type;
+            statusIcon.textContent = icon;
+
+            if (showDots) {
+                statusText.innerHTML = message + ' <span class="dot-loader"><span></span><span></span><span></span></span>';
+            } else {
+                statusText.textContent = message;
+            }
+        }
+
+        function showSkeleton() {
+            welcomeState.style.display = 'none';
+            responseContainer.style.display = 'none';
+            skeletonLoader.style.display = 'flex';
+        }
+
+        function hideSkeleton() {
+            skeletonLoader.style.display = 'none';
+        }
+
+        /* ═══════════════════════════════════════════
+           RENDER RESPONSE
+           ═══════════════════════════════════════════ */
+        function renderResponse(answer, resources) {
+            hideSkeleton();
+            welcomeState.style.display = 'none';
+            responseContainer.style.display = 'block';
+
+            // Parse blocks
+            const blocks = parseBlocks(answer);
+
+            let html = '<div class="response-wrap">';
+
+            // Header row with tag + TTS
+            html += `
+                <div class="response-header">
+                    <div class="response-tag">AI Recommendation</div>
+                    <button class="btn-tts" id="ttsBtn" onclick="replayTTS()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                        Read Aloud
+                    </button>
+                </div>`;
+
+            // Rendered content blocks
+            html += renderBlocks(blocks);
+
+            // Resources pills
+            if (resources && resources.length > 0) {
+                html += `
+                    <div class="resources-section">
+                        <div class="resources-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            Sources & References
+                        </div>
+                        <div class="resource-pills">`;
+                resources.forEach(r => {
+                    const label = r.replace(/^[\s\-•\d.]+/, '').trim();
+                    if (label) {
+                        html += `<span class="resource-pill"><span class="pill-icon">📄</span>${escapeHtml(label)}</span>`;
+                    }
+                });
+                html += `</div></div>`;
+            }
+
+            html += '</div>';
+            responseContainer.innerHTML = html;
+
+            // Scroll to top of response
+            chatWindow.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /* ═══════════════════════════════════════════
+           UPDATE UI (preserves contract)
+           ═══════════════════════════════════════════ */
+        function updateUI(answer, resources) {
+            lastAnswer = answer;
+            setStatus('success', '✅', 'Response Generated', false);
+            renderResponse(answer, resources);
+            speakText(answer);
+        }
+
+        function getSettings() {
+            return {
+                target: document.getElementById('targetSelect').value,
+                expertise: document.getElementById('expertiseSelect').value
+            };
+        }
+
+        /* ═══════════════════════════════════════════
+           API: TEXT QUERY
+           POST http://127.0.0.1:8000/ask
+           Payload: { query, target, expertise }
+           Response: { answer, resources }
+           ═══════════════════════════════════════════ */
+        async function sendText() {
+            const query = document.getElementById('textInput').value.trim();
+            if (!query) return;
+
+            setStatus('loading', '🧠', 'Analyzing medical guidelines', true);
+            showSkeleton();
+            window.speechSynthesis.cancel();
+
+            try {
+                const res = await fetch(`${API_URL}/ask`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query, ...getSettings() })
+                });
+                const data = await res.json();
+                updateUI(data.answer, data.resources);
+            } catch (err) {
+                hideSkeleton();
+                setStatus('error', '❌', 'Error connecting to server. Is the backend running?', false);
+            }
+        }
+
+        // Enter key to send
+        textInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendText();
+            }
+        });
+
+        /* ═══════════════════════════════════════════
+           API: AUDIO QUERY
+           POST http://127.0.0.1:8000/ask-audio
+           Payload: FormData { file, target, expertise }
+           Response: { answer, resources }
+           ═══════════════════════════════════════════ */
+        async function toggleRecording() {
+            window.speechSynthesis.cancel();
+
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.start();
+                    isRecording = true;
+
+                    // Update mic button to stop state
+                    micBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                        Stop`;
+                    micBtn.classList.add('recording');
+                    setStatus('recording', '🎙️', 'Listening — speak clearly', true);
+                    welcomeState.style.display = 'none';
+                    responseContainer.style.display = 'none';
+
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+
+                    mediaRecorder.onstop = async () => {
+                        // Reset mic button
+                        micBtn.innerHTML = `
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                            Record`;
+                        micBtn.classList.remove('recording');
+                        setStatus('loading', '🧠', 'Transcribing & analyzing', true);
+                        showSkeleton();
+
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        audioChunks = [];
+
+                        const formData = new FormData();
+                        formData.append("file", audioBlob, "voice.wav");
+                        formData.append("target", getSettings().target);
+                        formData.append("expertise", getSettings().expertise);
+
+                        try {
+                            const res = await fetch(`${API_URL}/ask-audio`, {
+                                method: "POST",
+                                body: formData
+                            });
+                            const data = await res.json();
+                            updateUI(data.answer, data.resources);
+                        } catch (err) {
+                            hideSkeleton();
+                            setStatus('error', '❌', 'Error processing audio. Please try again.', false);
+                        }
+                    };
+                } catch (err) {
+                    setStatus('error', '🎤', 'Microphone permission denied.', false);
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+            }
+        }
+    </script>
+</body>
+</html>
